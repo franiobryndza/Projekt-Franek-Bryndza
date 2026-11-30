@@ -184,6 +184,44 @@ $tabs = ['home' => 'Strona główna', 'players' => 'Zawodnicy', 'matches' => 'Me
     </tbody>
   </table></div>
   <p class="note">Za zwycięstwo 3 pkt, za remis 1 pkt. Wyniki rywali wynikają z meczów Twojej drużyny.</p>
+
+  <?php
+    // Premier League – stan na 30.11.2026 (nazwa, wygrane, remisy, porażki, punkty)
+    $premier = [
+      ['Arsenal', 9, 2, 1, 29],
+      ['Manchester City', 7, 2, 3, 23],
+      ['Brighton & Hove Albion', 7, 1, 4, 22],
+      ['Liverpool', 6, 4, 2, 22],
+      ['AFC Bournemouth', 6, 3, 3, 21],
+      ['Brentford', 5, 5, 2, 20],
+      ['Leeds United', 5, 5, 2, 20],
+      ['Tottenham Hotspur', 5, 3, 4, 18],
+      ['Hull City', 4, 5, 3, 17],
+      ['Everton', 4, 5, 3, 17],
+      ['Chelsea', 5, 1, 6, 16],
+      ['Newcastle United', 4, 4, 4, 16],
+      ['Aston Villa', 3, 6, 3, 15],
+      ['Nottingham Forest', 3, 3, 6, 12],
+      ['Ipswich Town', 3, 3, 6, 12],
+      ['Coventry City', 4, 0, 8, 12],
+      ['Fulham', 2, 5, 5, 11],
+      ['Sunderland', 2, 3, 7, 9],
+      ['Manchester United', 1, 5, 6, 8],
+      ['Crystal Palace', 2, 1, 9, 7],
+    ];
+  ?>
+  <h2 style="margin-top:32px">Premier League – aktualna tabela</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Z</th><th>R</th><th>P</th><th>Pkt</th></tr></thead>
+    <tbody>
+    <?php foreach ($premier as $i => [$name, $w, $d, $l, $pts]): ?>
+      <tr>
+        <td><?= $i + 1 ?></td><td><?= e($name) ?></td><td><?= $w + $d + $l ?></td>
+        <td><?= $w ?></td><td><?= $d ?></td><td><?= $l ?></td><td><b><?= $pts ?></b></td></tr>
+    <?php endforeach; ?>
+    </tbody>
+  </table></div>
+  <p class="note">Premier League: stan na 30.11.2026. Dane wpisane na stałe, więc nie aktualizują się automatycznie.</p>
 <?php endif; ?>
 
 </main>
