@@ -97,9 +97,18 @@ $tabs = ['home' => 'Strona główna', 'players' => 'Zawodnicy', 'matches' => 'Me
     <select name="position" aria-label="Pozycja">
       <option>Bramkarz</option><option>Obrońca</option><option>Pomocnik</option><option>Napastnik</option>
     </select>
-    <input name="number" type="number" min="1" max="99" placeholder="Numer" required>
+    <input name="number" id="player-number" type="number" min="1" max="99" placeholder="Numer" required>
     <button class="primary">Dodaj zawodnika</button>
   </form>
+  <p id="legend" class="legend"></p>
+  <script>
+    const legends = { 10: 'MESSI', 7: 'Ronaldo' };
+    const numInput = document.getElementById('player-number');
+    const legend = document.getElementById('legend');
+    numInput.addEventListener('input', () => {
+      legend.textContent = legends[parseInt(numInput.value, 10)] || '';
+    });
+  </script>
   <p class="error">
     <?php if (($_GET['err'] ?? '') === 'number'): ?>Numer <?= (int)($_GET['n'] ?? 0) ?> jest już zajęty. Wybierz inny numer.
     <?php elseif (($_GET['err'] ?? '') === 'invalid'): ?>Wypełnij poprawnie wszystkie pola (numer od 1 do 99).<?php endif; ?>
