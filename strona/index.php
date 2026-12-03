@@ -59,6 +59,31 @@ $tabs = ['home' => 'Strona główna', 'players' => 'Zawodnicy', 'matches' => 'Me
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Football Manager</title>
 <link rel="stylesheet" href="style.css">
+<style>
+  details.league { margin-top: 12px; }
+  details.league > summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 12px 16px;
+    font-weight: 600;
+    font-size: 1.05em;
+    border: 1px solid rgba(128,128,128,.35);
+    border-radius: 8px;
+    background: rgba(128,128,128,.12);
+    user-select: none;
+  }
+  details.league > summary::-webkit-details-marker { display: none; }
+  details.league > summary::before {
+    content: '▶';
+    display: inline-block;
+    margin-right: 10px;
+    font-size: .8em;
+    transition: transform .15s;
+  }
+  details.league[open] > summary::before { transform: rotate(90deg); }
+  details.league > summary:hover { background: rgba(128,128,128,.2); }
+  details.league[open] > summary { margin-bottom: 12px; }
+</style>
 </head>
 <body>
 <header>
@@ -186,42 +211,133 @@ $tabs = ['home' => 'Strona główna', 'players' => 'Zawodnicy', 'matches' => 'Me
   <p class="note">Za zwycięstwo 3 pkt, za remis 1 pkt. Wyniki rywali wynikają z meczów Twojej drużyny.</p>
 
   <?php
-    // Premier League – stan na 30.11.2026 (nazwa, wygrane, remisy, porażki, punkty)
-    $premier = [
-      ['Arsenal', 9, 2, 1, 29],
-      ['Manchester City', 7, 2, 3, 23],
-      ['Brighton & Hove Albion', 7, 1, 4, 22],
-      ['Liverpool', 6, 4, 2, 22],
-      ['AFC Bournemouth', 6, 3, 3, 21],
-      ['Brentford', 5, 5, 2, 20],
-      ['Leeds United', 5, 5, 2, 20],
-      ['Tottenham Hotspur', 5, 3, 4, 18],
-      ['Hull City', 4, 5, 3, 17],
-      ['Everton', 4, 5, 3, 17],
-      ['Chelsea', 5, 1, 6, 16],
-      ['Newcastle United', 4, 4, 4, 16],
-      ['Aston Villa', 3, 6, 3, 15],
-      ['Nottingham Forest', 3, 3, 6, 12],
-      ['Ipswich Town', 3, 3, 6, 12],
-      ['Coventry City', 4, 0, 8, 12],
-      ['Fulham', 2, 5, 5, 11],
-      ['Sunderland', 2, 3, 7, 9],
-      ['Manchester United', 1, 5, 6, 8],
-      ['Crystal Palace', 2, 1, 9, 7],
+    // Top 5 lig świata. Format: [nazwa, wygrane, remisy, porażki, punkty]
+    $leagues = [
+      'Premier League' => ['date' => '30.11.2026', 'teams' => [
+        ['Arsenal', 9, 2, 1, 29],
+        ['Manchester City', 7, 2, 3, 23],
+        ['Brighton & Hove Albion', 7, 1, 4, 22],
+        ['Liverpool', 6, 4, 2, 22],
+        ['AFC Bournemouth', 6, 3, 3, 21],
+        ['Brentford', 5, 5, 2, 20],
+        ['Leeds United', 5, 5, 2, 20],
+        ['Tottenham Hotspur', 5, 3, 4, 18],
+        ['Hull City', 4, 5, 3, 17],
+        ['Everton', 4, 5, 3, 17],
+        ['Chelsea', 5, 1, 6, 16],
+        ['Newcastle United', 4, 4, 4, 16],
+        ['Aston Villa', 3, 6, 3, 15],
+        ['Nottingham Forest', 3, 3, 6, 12],
+        ['Ipswich Town', 3, 3, 6, 12],
+        ['Coventry City', 4, 0, 8, 12],
+        ['Fulham', 2, 5, 5, 11],
+        ['Sunderland', 2, 3, 7, 9],
+        ['Manchester United', 1, 5, 6, 8],
+        ['Crystal Palace', 2, 1, 9, 7],
+      ]],
+      'La Liga' => ['date' => '03.12.2026', 'teams' => [
+        ['FC Barcelona', 14, 1, 0, 42],
+        ['Real Madrid', 12, 3, 0, 36],
+        ['Atlético Madryt', 11, 3, 1, 34],
+        ['Real Betis', 8, 3, 3, 27],
+        ['Sevilla FC', 6, 4, 4, 22],
+        ['Real Sociedad', 7, 1, 7, 22],
+        ['Racing Santander', 6, 2, 6, 20],
+        ['Athletic Bilbao', 5, 4, 4, 19],
+        ['Deportivo Alavés', 5, 4, 5, 19],
+        ['Villarreal CF', 5, 3, 6, 18],
+        ['Espanyol Barcelona', 4, 4, 6, 16],
+        ['CA Osasuna', 4, 4, 6, 16],
+        ['Deportivo La Coruña', 3, 6, 5, 15],
+        ['Rayo Vallecano', 4, 3, 6, 15],
+        ['Celta Vigo', 2, 7, 5, 13],
+        ['Valencia CF', 3, 4, 7, 13],
+        ['Getafe CF', 3, 4, 7, 13],
+        ['Levante UD', 2, 6, 6, 12],
+        ['Elche CF', 2, 5, 7, 11],
+        ['Málaga CF', 0, 5, 9, 5],
+      ]],
+      'Serie A' => ['date' => '03.12.2026', 'teams' => [
+        ['Lazio', 11, 2, 0, 35],
+        ['AS Roma', 10, 3, 0, 33],
+        ['Inter Mediolan', 10, 2, 1, 32],
+        ['AC Milan', 9, 3, 1, 30],
+        ['Como 1907', 9, 2, 2, 29],
+        ['Frosinone', 7, 2, 4, 23],
+        ['Juventus', 6, 3, 4, 21],
+        ['SSC Napoli', 5, 4, 4, 19],
+        ['Bologna FC', 5, 4, 4, 19],
+        ['Atalanta', 5, 3, 5, 18],
+        ['Genoa', 5, 1, 7, 16],
+        ['Cagliari', 5, 1, 7, 16],
+        ['Torino', 4, 2, 7, 14],
+        ['AC Monza', 3, 1, 9, 10],
+        ['US Lecce', 3, 1, 9, 10],
+        ['Fiorentina', 2, 3, 8, 9],
+        ['Udinese', 2, 3, 8, 9],
+        ['Sassuolo', 2, 3, 8, 9],
+        ['Parma', 2, 2, 9, 8],
+        ['Venezia', 2, 1, 10, 7],
+      ]],
+      'Bundesliga' => ['date' => '03.12.2026', 'teams' => [
+        ['Borussia Dortmund', 7, 3, 1, 24],
+        ['Bayern Monachium', 6, 5, 0, 23],
+        ['SC Freiburg', 7, 2, 2, 23],
+        ['RB Lipsk', 7, 1, 3, 22],
+        ['Bayer Leverkusen', 7, 1, 3, 22],
+        ['Werder Brema', 5, 4, 2, 19],
+        ['Eintracht Frankfurt', 4, 4, 3, 16],
+        ['FC Augsburg', 4, 3, 4, 15],
+        ['VfB Stuttgart', 4, 2, 5, 14],
+        ['1. FC Köln', 3, 4, 4, 13],
+        ['SC Paderborn 07', 3, 4, 4, 13],
+        ['FSV Mainz 05', 4, 1, 6, 13],
+        ['SV Elversberg', 4, 1, 6, 13],
+        ['Hamburger SV', 4, 1, 6, 13],
+        ['TSG Hoffenheim', 4, 0, 7, 12],
+        ['Schalke 04', 1, 4, 6, 7],
+        ['Union Berlin', 1, 4, 6, 7],
+        ['Borussia Mönchengladbach', 1, 2, 8, 5],
+      ]],
+      'Ligue 1' => ['date' => '03.12.2026', 'teams' => [
+        ['Paris Saint-Germain', 9, 2, 1, 29],
+        ['Paris FC', 7, 2, 3, 23],
+        ['Olympique Marsylia', 7, 0, 5, 21],
+        ['Stade Brestois', 6, 3, 3, 21],
+        ['Lille OSC', 6, 3, 3, 21],
+        ['OGC Nice', 6, 2, 4, 20],
+        ['Olympique Lyon', 6, 2, 4, 20],
+        ['AS Monaco', 5, 5, 2, 20],
+        ['RC Lens', 5, 2, 5, 17],
+        ['Toulouse FC', 4, 5, 3, 17],
+        ['Stade Rennais', 5, 2, 5, 17],
+        ['FC Lorient', 4, 4, 4, 16],
+        ['Le Mans FC', 3, 5, 4, 14],
+        ['RC Strasbourg', 4, 1, 7, 13],
+        ['ESTAC Troyes', 3, 2, 7, 11],
+        ['AJ Auxerre', 3, 2, 7, 11],
+        ['Angers SCO', 2, 2, 8, 8],
+        ['Le Havre AC', 0, 2, 10, 2],
+      ]],
     ];
   ?>
-  <h2 style="margin-top:32px">Premier League – aktualna tabela</h2>
-  <div class="scroll"><table>
-    <thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Z</th><th>R</th><th>P</th><th>Pkt</th></tr></thead>
-    <tbody>
-    <?php foreach ($premier as $i => [$name, $w, $d, $l, $pts]): ?>
-      <tr>
-        <td><?= $i + 1 ?></td><td><?= e($name) ?></td><td><?= $w + $d + $l ?></td>
-        <td><?= $w ?></td><td><?= $d ?></td><td><?= $l ?></td><td><b><?= $pts ?></b></td></tr>
-    <?php endforeach; ?>
-    </tbody>
-  </table></div>
-  <p class="note">Premier League: stan na 30.11.2026. Dane wpisane na stałe, więc nie aktualizują się automatycznie.</p>
+  <h2 style="margin-top:32px">Top 5 lig świata</h2>
+  <?php foreach ($leagues as $leagueName => $league): ?>
+  <details class="league">
+    <summary><?= e($leagueName) ?></summary>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>Drużyna</th><th>M</th><th>Z</th><th>R</th><th>P</th><th>Pkt</th></tr></thead>
+      <tbody>
+      <?php foreach ($league['teams'] as $i => [$name, $w, $d, $l, $pts]): ?>
+        <tr>
+          <td><?= $i + 1 ?></td><td><?= e($name) ?></td><td><?= $w + $d + $l ?></td>
+          <td><?= $w ?></td><td><?= $d ?></td><td><?= $l ?></td><td><b><?= $pts ?></b></td></tr>
+      <?php endforeach; ?>
+      </tbody>
+    </table></div>
+    <p class="note"><?= e($leagueName) ?>: stan na <?= e($league['date']) ?>. Dane wpisane na stałe, więc nie aktualizują się automatycznie.</p>
+  </details>
+  <?php endforeach; ?>
 <?php endif; ?>
 
 </main>
